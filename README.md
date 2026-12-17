@@ -2,7 +2,33 @@
 
 Give your AI agent a USDC wallet on Base and let it pay for things on its own, with spend caps, an approval PIN and a signed receipt for every payment.
 
-One file, zero dependencies, Node 18 or newer. Transport is stdio.
+Two ways to use it. A hosted remote endpoint at `https://agentpay.13.211.207.132.sslip.io/mcp` that needs no install, or the local stdio server in this repo: one file, zero dependencies, Node 18 or newer.
+
+## Remote endpoint (nothing to install)
+
+Streamable HTTP, MCP protocol version `2025-06-18`, stateless. Add it as a custom connector in Claude, or as an HTTP MCP server in Cursor, Cline, Windsurf or your own agent:
+
+```
+https://agentpay.13.211.207.132.sslip.io/mcp
+```
+
+Check it from a terminal:
+
+```bash
+curl -s https://agentpay.13.211.207.132.sslip.io/mcp
+```
+
+Public tools (`agentpay_list_merchants`, `agentpay_preview_fee`, `agentpay_get_trust`) work with no credentials. Money tools need your agent key and secret, sent as headers on the POST:
+
+```bash
+curl -s https://agentpay.13.211.207.132.sslip.io/mcp \
+  -H 'content-type: application/json' \
+  -H "x-agent-key: agk_..." \
+  -H "x-agent-secret: ags_..." \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"agentpay_get_wallet","arguments":{}}}'
+```
+
+`Authorization: Bearer <key>:<secret>` works too. A client that cannot send headers keeps working with the public tools. Bodies are capped at 64KB, and the endpoint reports `405` for a GET that asks for `text/event-stream` because it never opens a server initiated stream.
 
 ## Install
 
