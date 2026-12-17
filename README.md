@@ -25,6 +25,8 @@ Add this to `claude_desktop_config.json` (Claude Desktop) or `mcp.json` (Cursor,
 }
 ```
 
+This server is not published to npm. The npm package named `agentpay-mcp` is a different project by another author, so install it from GitHub as shown above.
+
 Or run it straight from this repo:
 
 ```bash
