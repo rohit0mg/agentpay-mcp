@@ -1,0 +1,83 @@
+# AgentPay MCP server
+
+Give your AI agent a USDC wallet on Base and let it pay for things on its own, with spend caps, an approval PIN and a signed receipt for every payment.
+
+One file, zero dependencies, Node 18 or newer. Transport is stdio.
+
+## Install
+
+Add this to `claude_desktop_config.json` (Claude Desktop) or `mcp.json` (Cursor, Cline, Windsurf):
+
+```json
+{
+  "mcpServers": {
+    "agentpay": {
+      "command": "npx",
+      "args": ["-y", "github:rohit0mg/agentpay-mcp"],
+      "env": {
+        "AGENTPAY_AGENT_ID": "agent_...",
+        "AGENTPAY_API_KEY": "agk_...",
+        "AGENTPAY_API_SECRET": "ags_...",
+        "AGENTPAY_URL": "https://agentpay.13.211.207.132.sslip.io"
+      }
+    }
+  }
+}
+```
+
+Or run it straight from this repo:
+
+```bash
+AGENTPAY_AGENT_ID=agent_... AGENTPAY_API_KEY=agk_... AGENTPAY_API_SECRET=ags_... \
+  node agentpay-mcp.mjs
+```
+
+## Get the keys
+
+1. Open https://agentpay.13.211.207.132.sslip.io/app
+2. Create an AI wallet (18+, 4 to 12 digit PIN)
+3. Open the Connect AI tab and copy the agent id, API key and API secret
+
+Deposits are USDC or USDT on Base, and the same address works on the other supported chains.
+
+## Tools
+
+| Tool | What it does |
+| --- | --- |
+| `agentpay_get_wallet` | Balance, caps, autopay mandates, recent receipts |
+| `agentpay_list_merchants` | Merchant services that accept AgentPay |
+| `agentpay_preview_fee` | Protocol fee and the exact net a merchant gets |
+| `agentpay_smart_pay` | Previews the fee, locks the amount when needed, then pays |
+| `agentpay_create_locked_intent` | Price lock for a single payment |
+| `agentpay_pay` | Pay a merchant in USDC on Base, returns txHash and receipt |
+| `agentpay_transfer` | Move USDC to another AgentPay wallet, zero fee |
+| `agentpay_create_autopay` | Capped recurring payment to a merchant |
+| `agentpay_charge_autopay` | Charge one active rule once |
+| `agentpay_cancel_autopay` | Cancel a rule for good, nothing is charged after |
+| `agentpay_get_deposit_address` | Your deposit address on six chains |
+| `agentpay_confirm_deposit` | Credit a deposit after on chain verification |
+| `agentpay_withdraw_to_wallet` | Withdraw USDC to any 0x wallet |
+| `agentpay_get_trust` | Signed audit anchor, proof of reserves, chain list |
+
+## Safety model
+
+- Per transaction, daily and autopay caps set per wallet, checked on the server
+- Payments over the auto pay limit need the approval PIN, set by the human
+- Every payment returns the on chain transaction hash and a public receipt page
+- Receipts are folded into a Merkle root that is signed with an ECDSA P-256 key and externally timestamped, so any agent can verify the ledger without trusting the server
+- API secrets are stored encrypted at rest (AES-256-GCM) and can be rotated
+
+## Verify the ledger
+
+```bash
+curl https://agentpay.13.211.207.132.sslip.io/v1/audit/anchor
+node -e "fetch('https://agentpay.13.211.207.132.sslip.io/verify.js').then(r=>r.text()).then(t=>eval(t))"
+```
+
+## Docs
+
+- Agent readable docs: https://agentpay.13.211.207.132.sslip.io/llms.txt
+- OpenAPI: https://agentpay.13.211.207.132.sslip.io/openapi.json
+- Support: https://agentpay.13.211.207.132.sslip.io/support
+
+MIT
