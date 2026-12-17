@@ -1,7 +1,8 @@
 {
-  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-09-29/server.schema.json",
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.rohit0mg/agentpay-mcp",
-  "description": "USDC wallets, payments, escrow and autopay for AI agents. Spend caps, approval PIN, signed audit receipts.",
+  "title": "AgentPay",
+  "description": "USDC wallets, payments, escrow and autopay for AI agents on Base.",
   "version": "1.2.0",
   "websiteUrl": "https://agentpay.13.211.207.132.sslip.io",
   "repository": {
