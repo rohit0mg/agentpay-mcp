@@ -1,6 +1,6 @@
 {
   "name": "mcp-agentpay",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "AgentPay MCP server: USDC wallets, payments, escrow and autopay for AI agents on Base",
   "type": "module",
   "bin": {
@@ -27,7 +27,7 @@
     "ai-agents"
   ],
   "license": "MIT",
-  "homepage": "https://agentpay.13.211.207.132.sslip.io",
+  "homepage": "https://agentpay.dpdns.org",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/rohit0mg/agentpay-mcp.git"

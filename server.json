@@ -3,8 +3,8 @@
   "name": "io.github.rohit0mg/agentpay-mcp",
   "title": "AgentPay",
   "description": "USDC wallets, payments, escrow and autopay for AI agents on Base.",
-  "version": "1.2.0",
-  "websiteUrl": "https://agentpay.13.211.207.132.sslip.io",
+  "version": "1.2.1",
+  "websiteUrl": "https://agentpay.dpdns.org",
   "repository": {
     "url": "https://github.com/rohit0mg/agentpay-mcp",
     "source": "github"
@@ -12,7 +12,7 @@
   "remotes": [
     {
       "type": "streamable-http",
-      "url": "https://agentpay.13.211.207.132.sslip.io/mcp"
+      "url": "https://agentpay.dpdns.org/mcp"
     }
   ]
 }

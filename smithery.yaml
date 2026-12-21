@@ -19,7 +19,7 @@ startCommand:
       agentpayUrl:
         type: string
         description: Gateway base URL
-        default: https://agentpay.13.211.207.132.sslip.io
+        default: https://agentpay.dpdns.org
   commandFunction: |-
     (config) => ({
       command: "node",
@@ -28,6 +28,6 @@ startCommand:
         AGENTPAY_AGENT_ID: config.agentpayAgentId,
         AGENTPAY_API_KEY: config.agentpayApiKey,
         AGENTPAY_API_SECRET: config.agentpayApiSecret,
-        AGENTPAY_URL: config.agentpayUrl || "https://agentpay.13.211.207.132.sslip.io"
+        AGENTPAY_URL: config.agentpayUrl || "https://agentpay.dpdns.org"
       }
     })
