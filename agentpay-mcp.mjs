@@ -4,7 +4,7 @@
 import crypto from "node:crypto";
 import readline from "node:readline";
 
-const BASE = (process.env.AGENTPAY_URL || "https://agentpay.13.211.207.132.sslip.io").replace(/\/+$/, "");
+const BASE = (process.env.AGENTPAY_URL || "https://agentpay.dpdns.org").replace(/\/+$/, "");
 const AGENT_ID = process.env.AGENTPAY_AGENT_ID || "";
 const API_KEY = process.env.AGENTPAY_API_KEY || "";
 const API_SECRET = process.env.AGENTPAY_API_SECRET || "";
@@ -106,7 +106,7 @@ rl.on("line", async (line) => {
   if (id === undefined) return; // notification, no reply
   try {
     if (method === "initialize") {
-      return send({ jsonrpc: "2.0", id, result: { protocolVersion: "2024-11-05", capabilities: { tools: {} }, serverInfo: { name: "agentpay-mcp", version: "1.1.0" } } });
+      return send({ jsonrpc: "2.0", id, result: { protocolVersion: "2024-11-05", capabilities: { tools: {} }, serverInfo: { name: "agentpay-mcp", version: "1.2.1" } } });
     }
     if (method === "ping") return send({ jsonrpc: "2.0", id, result: {} });
     if (method === "tools/list") return send({ jsonrpc: "2.0", id, result: { tools: TOOLS } });
