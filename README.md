@@ -2,26 +2,26 @@
 
 Give your AI agent a USDC wallet on Base and let it pay for things on its own, with spend caps, an approval PIN and a signed receipt for every payment.
 
-Two ways to use it. A hosted remote endpoint at `https://agentpay.13.211.207.132.sslip.io/mcp` that needs no install, or the local stdio server in this repo: one file, zero dependencies, Node 18 or newer.
+Two ways to use it. A hosted remote endpoint at `https://agentpay.dpdns.org/mcp` that needs no install, or the local stdio server in this repo: one file, zero dependencies, Node 18 or newer.
 
 ## Remote endpoint (nothing to install)
 
 Streamable HTTP, MCP protocol version `2025-06-18`, stateless. Add it as a custom connector in Claude, or as an HTTP MCP server in Cursor, Cline, Windsurf or your own agent:
 
 ```
-https://agentpay.13.211.207.132.sslip.io/mcp
+https://agentpay.dpdns.org/mcp
 ```
 
 Check it from a terminal:
 
 ```bash
-curl -s https://agentpay.13.211.207.132.sslip.io/mcp
+curl -s https://agentpay.dpdns.org/mcp
 ```
 
 Public tools (`agentpay_list_merchants`, `agentpay_preview_fee`, `agentpay_get_trust`) work with no credentials. Money tools need your agent key and secret, sent as headers on the POST:
 
 ```bash
-curl -s https://agentpay.13.211.207.132.sslip.io/mcp \
+curl -s https://agentpay.dpdns.org/mcp \
   -H 'content-type: application/json' \
   -H "x-agent-key: agk_..." \
   -H "x-agent-secret: ags_..." \
@@ -44,7 +44,7 @@ Add this to `claude_desktop_config.json` (Claude Desktop) or `mcp.json` (Cursor,
         "AGENTPAY_AGENT_ID": "agent_...",
         "AGENTPAY_API_KEY": "agk_...",
         "AGENTPAY_API_SECRET": "ags_...",
-        "AGENTPAY_URL": "https://agentpay.13.211.207.132.sslip.io"
+        "AGENTPAY_URL": "https://agentpay.dpdns.org"
       }
     }
   }
@@ -62,7 +62,7 @@ AGENTPAY_AGENT_ID=agent_... AGENTPAY_API_KEY=agk_... AGENTPAY_API_SECRET=ags_...
 
 ## Get the keys
 
-1. Open https://agentpay.13.211.207.132.sslip.io/app
+1. Open https://agentpay.dpdns.org/app
 2. Create an AI wallet (18+, 4 to 12 digit PIN)
 3. Open the Connect AI tab and copy the agent id, API key and API secret
 
@@ -98,14 +98,15 @@ Deposits are USDC or USDT on Base, and the same address works on the other suppo
 ## Verify the ledger
 
 ```bash
-curl https://agentpay.13.211.207.132.sslip.io/v1/audit/anchor
-node -e "fetch('https://agentpay.13.211.207.132.sslip.io/verify.js').then(r=>r.text()).then(t=>eval(t))"
+curl https://agentpay.dpdns.org/v1/audit/anchor
+node -e "fetch('https://agentpay.dpdns.org/verify.js').then(r=>r.text()).then(t=>eval(t))"
 ```
 
 ## Docs
 
-- Agent readable docs: https://agentpay.13.211.207.132.sslip.io/llms.txt
-- OpenAPI: https://agentpay.13.211.207.132.sslip.io/openapi.json
-- Support: https://agentpay.13.211.207.132.sslip.io/support
+- Agent readable docs: https://agentpay.dpdns.org/llms.txt
+- OpenAPI: https://agentpay.dpdns.org/openapi.json
+- Support: https://agentpay.dpdns.org/support
 
 MIT
+
