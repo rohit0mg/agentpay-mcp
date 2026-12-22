@@ -51,7 +51,13 @@ const TOOLS = [
   { name: "agentpay_get_deposit_address", description: "Get your own deposit address on six chains plus the settlement note", inputSchema: { type: "object", properties: {} }, annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false } },
   { name: "agentpay_confirm_deposit", description: "Credit an incoming USDC or USDT deposit after on chain verification", inputSchema: { type: "object", properties: { amountUSDC: { type: "number" }, txHash: { type: "string" }, sourceWallet: { type: "string" }, network: { type: "string" }, token: { type: "string" } }, required: ["amountUSDC", "txHash"] }, annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: true } },
   { name: "agentpay_withdraw_to_wallet", description: "Withdraw USDC to any external 0x wallet, needs the approval PIN", inputSchema: { type: "object", properties: { destinationAddress: { type: "string" }, amountUSDC: { type: "number" }, approvalPin: { type: "string" }, walletLabel: { type: "string" }, network: { type: "string" } }, required: ["destinationAddress", "amountUSDC", "approvalPin"] }, annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: true } },
-  { name: "agentpay_get_trust", description: "Read the signed audit anchor, proof of reserves and chain list. Public, no auth", inputSchema: { type: "object", properties: {} }, annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true } }
+  { name: "agentpay_create_claim_link", description: "Escrow an amount and get a single-use link that pays whoever holds it to any 0x wallet they choose. The money leaves your balance now, so the link cannot bounce. Needs the approval PIN", inputSchema: { type: "object", properties: { amountUSDC: { type: "number" }, memo: { type: "string", description: "What this payout is for, shown on the claim page" }, expiresInDays: { type: "number", description: "1 to 30, default 7" }, approvalPin: { type: "string" } }, required: ["amountUSDC", "approvalPin"] }, annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: false } },
+  { name: "agentpay_list_claims", description: "List your claim links with status, amount and the transaction hash of any that were redeemed", inputSchema: { type: "object", properties: {} }, annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false } },
+  { name: "agentpay_cancel_claim", description: "Cancel an unclaimed link and get the escrowed amount back. Safe to call twice", inputSchema: { type: "object", properties: { claimId: { type: "string" } }, required: ["claimId"] }, annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false } },
+  { name: "agentpay_claim_status", description: "Check a claim link by its token: amount, status, expiry, and the payout hash if it was redeemed. Public, no auth", inputSchema: { type: "object", properties: { token: { type: "string", description: "The token from the claim URL" } }, required: ["token"] }, annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true } },
+  { name: "agentpay_get_trust", description: "Read the signed audit anchor, proof of reserves and chain list. Public, no auth", inputSchema: { type: "object", properties: {} }, annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true } },
+  { name: "agentpay_fx_corridors", description: "List every currency you can pay from and to: country, local collection rail, provider, spread and the live rate. 166 currencies, 13 documented local rails. Public, no auth", inputSchema: { type: "object", properties: { currency: { type: "string", description: "Optional currency or country code to narrow the list, for example NGN or NG" } } }, annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true } },
+  { name: "agentpay_fx_quote", description: "Quote a payment from any country's currency to any other country's currency, for example INR to NGN. Gives the mid rate, the fees, exactly what the recipient receives and each conversion leg. Public, no auth", inputSchema: { type: "object", properties: { fromCurrency: { type: "string", description: "Payer currency, ISO 4217, for example INR" }, toCurrency: { type: "string", description: "Recipient currency, ISO 4217, for example NGN" }, sourceAmount: { type: "number", description: "Amount the payer sends, in fromCurrency" } }, required: ["fromCurrency", "toCurrency", "sourceAmount"] }, annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true } }
 ];
 
 async function run(name, a) {
@@ -85,12 +91,24 @@ async function run(name, a) {
     case "agentpay_get_deposit_address": return await call("GET", "/v1/deposit/address");
     case "agentpay_confirm_deposit": return await call("POST", "/v1/deposit/confirm", { agentId: AGENT_ID, amountUSDC: Number(a.amountUSDC), txHash: String(a.txHash), sourceWallet: a.sourceWallet || "External Wallet", network: a.network || "base", token: a.token || "USDC" });
     case "agentpay_withdraw_to_wallet": return await call("POST", "/v1/withdraw", { agentId: AGENT_ID, destinationAddress: String(a.destinationAddress), amountUSDC: Number(a.amountUSDC), approvalPin: String(a.approvalPin), walletLabel: a.walletLabel || "External Wallet", network: a.network || "base" });
+    case "agentpay_create_claim_link": return await call("POST", "/v1/claims", { amountUSDC: Number(a.amountUSDC), approvalPin: String(a.approvalPin), memo: a.memo || undefined, expiresInDays: a.expiresInDays === undefined ? 7 : Number(a.expiresInDays) });
+    case "agentpay_list_claims": return await call("GET", "/v1/claims");
+    case "agentpay_cancel_claim": return await call("DELETE", `/v1/claims/${encodeURIComponent(String(a.claimId))}`, undefined);
+    case "agentpay_claim_status": return await call("GET", `/v1/claim/${encodeURIComponent(String(a.token))}`, undefined, false);
     case "agentpay_get_trust": {
       const anchor = await call("GET", "/v1/audit/anchor", undefined, false);
       const solvency = await call("GET", "/v1/audit/solvency", undefined, false);
       const chains = await call("GET", "/v1/chains", undefined, false);
       return { anchor, solvency, chains };
     }
+    case "agentpay_fx_corridors": {
+      const all = await call("GET", "/v1/fx/corridors", undefined, false);
+      if (!a.currency) return all;
+      const want = String(a.currency).trim().toUpperCase();
+      const rows = (all.corridors || []).filter(c => String(c.currency).toUpperCase() === want || String(c.country).toUpperCase() === want);
+      return { ...all, count: rows.length, filteredBy: want, corridors: rows };
+    }
+    case "agentpay_fx_quote": return await call("POST", "/v1/fx/quote", { fromCurrency: String(a.fromCurrency).toUpperCase(), toCurrency: String(a.toCurrency).toUpperCase(), sourceAmount: Number(a.sourceAmount) }, false);
     default: throw new Error(`Unknown tool: ${name}`);
   }
 }
@@ -106,7 +124,7 @@ rl.on("line", async (line) => {
   if (id === undefined) return; // notification, no reply
   try {
     if (method === "initialize") {
-      return send({ jsonrpc: "2.0", id, result: { protocolVersion: "2024-11-05", capabilities: { tools: {} }, serverInfo: { name: "agentpay-mcp", version: "1.2.1" } } });
+      return send({ jsonrpc: "2.0", id, result: { protocolVersion: "2024-11-05", capabilities: { tools: {} }, serverInfo: { name: "agentpay-mcp", version: "1.2.2" } } });
     }
     if (method === "ping") return send({ jsonrpc: "2.0", id, result: {} });
     if (method === "tools/list") return send({ jsonrpc: "2.0", id, result: { tools: TOOLS } });
