@@ -12,6 +12,9 @@
     "README.md",
     "server.json"
   ],
+  "scripts": {
+    "test": "node --test"
+  },
   "engines": {
     "node": ">=18"
   },
