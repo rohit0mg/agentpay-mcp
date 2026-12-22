@@ -1,6 +1,6 @@
 # AgentPay MCP server
 
-[![M8ven Score](https://m8ven.ai/badge/mcp/rohit0mg-agentpay-mcp-avdpnf?v=0949c3e180f23965dd63680e840a7b01)](https://m8ven.ai/mcp/rohit0mg-agentpay-mcp-avdpnf?s=readme&mp=tqgko0.LW2GV5enrr_ajOfuyZbEUJ)
+[![M8ven Score](https://m8ven.ai/badge/mcp/rohit0mg-agentpay-mcp-avdpnf?v=0949c3e180f23965dd63680e840a7b01)](https://m8ven.ai/mcp/rohit0mg-agentpay-mcp-avdpnf?s=readme)
 
 Give your AI agent a USDC wallet on Base and let it pay for things on its own, with spend caps, an approval PIN and a signed receipt for every payment.
 
@@ -105,9 +105,16 @@ Deposits are USDC or USDT on Base, and the same address works on the other suppo
 ## Verify the ledger
 
 ```bash
-curl https://agentpay.dpdns.org/v1/audit/anchor
-node -e "fetch('https://agentpay.dpdns.org/verify.js').then(r=>r.text()).then(t=>eval(t))"
+# 1. the published key and the verifier itself, saved to disk so you can read them
+curl -sO https://agentpay.dpdns.org/.well-known/agentpay-trust.json
+curl -sO https://agentpay.dpdns.org/verify.js
+# 2. your own bundle, with your own agent key
+curl -s -H "x-agent-key: $AGENTPAY_API_KEY" https://agentpay.dpdns.org/v1/audit/bundle -o bundle.json
+# 3. check it offline. Pass the anchor, not the code: nothing is executed unseen
+node verify.js bundle.json agentpay-trust.json
 ```
+
+The verifier needs the pinned key file and refuses a bundle that carries its own key, so a server cannot prove itself.
 
 ## Docs
 
