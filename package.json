@@ -1,6 +1,6 @@
 {
   "name": "mcp-agentpay",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "description": "AgentPay MCP server: USDC wallets, payments, escrow and autopay for AI agents on Base",
   "type": "module",
   "bin": {
