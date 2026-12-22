@@ -18,17 +18,17 @@ Check it from a terminal:
 curl -s https://agentpay.dpdns.org/mcp
 ```
 
-Public tools (`agentpay_list_merchants`, `agentpay_preview_fee`, `agentpay_get_trust`) work with no credentials. Money tools need your agent key and secret, sent as headers on the POST:
+Public tools (`agentpay_list_merchants`, `agentpay_preview_fee`, `agentpay_get_trust`, `agentpay_claim_status`, `agentpay_fx_corridors`, `agentpay_fx_quote`) work with no credentials. Money tools need your agent key and secret, sent as headers on the POST:
 
 ```bash
 curl -s https://agentpay.dpdns.org/mcp \
-  -H 'content-type: application/json' \
-  -H "x-agent-key: agk_..." \
-  -H "x-agent-secret: ags_..." \
-  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"agentpay_get_wallet","arguments":{}}}'
+ -H 'content-type: application/json' \
+ -H "x-agent-key: agk_..." \
+ -H "x-agent-secret: ags_..." \
+ -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"agentpay_get_wallet","arguments":{}}}'
 ```
 
-`Authorization: Bearer <key>:<secret>` works too. A client that cannot send headers keeps working with the public tools. Bodies are capped at 64KB, and the endpoint reports `405` for a GET that asks for `text/event-stream` because it never opens a server initiated stream.
+`Authorization: Bearer: ` works too. A client that cannot send headers keeps working with the public tools. Bodies are capped at 64KB, and the endpoint reports `405` for a GET that asks for `text/event-stream` because it never opens a server initiated stream.
 
 ## Install
 
@@ -36,18 +36,17 @@ Add this to `claude_desktop_config.json` (Claude Desktop) or `mcp.json` (Cursor,
 
 ```json
 {
-  "mcpServers": {
-    "agentpay": {
-      "command": "npx",
-      "args": ["-y", "github:rohit0mg/agentpay-mcp"],
-      "env": {
-        "AGENTPAY_AGENT_ID": "agent_...",
-        "AGENTPAY_API_KEY": "agk_...",
-        "AGENTPAY_API_SECRET": "ags_...",
-        "AGENTPAY_URL": "https://agentpay.dpdns.org"
-      }
-    }
-  }
+ "mcpServers": {
+ "agentpay": {
+ "command": "npx",
+ "args": ["-y", "github:rohit0mg/agentpay-mcp"],
+ "env": {
+ "AGENTPAY_AGENT_ID": "agent_...",
+ "AGENTPAY_API_KEY": "agk_...",
+ "AGENTPAY_API_SECRET": "ags_...",
+ "AGENTPAY_URL": "https://agentpay.dpdns.org"
+ }
+ }
 }
 ```
 
@@ -57,7 +56,7 @@ Or run it straight from this repo:
 
 ```bash
 AGENTPAY_AGENT_ID=agent_... AGENTPAY_API_KEY=agk_... AGENTPAY_API_SECRET=ags_... \
-  node agentpay-mcp.mjs
+ node agentpay-mcp.mjs
 ```
 
 ## Get the keys
@@ -73,9 +72,9 @@ Deposits are USDC or USDT on Base, and the same address works on the other suppo
 | Tool | What it does |
 | --- | --- |
 | `agentpay_get_wallet` | Balance, caps, autopay mandates, recent receipts |
+| `agentpay_smart_pay` | Previews the fee, locks the amount when needed, then pays |
 | `agentpay_list_merchants` | Merchant services that accept AgentPay |
 | `agentpay_preview_fee` | Protocol fee and the exact net a merchant gets |
-| `agentpay_smart_pay` | Previews the fee, locks the amount when needed, then pays |
 | `agentpay_create_locked_intent` | Price lock for a single payment |
 | `agentpay_pay` | Pay a merchant in USDC on Base, returns txHash and receipt |
 | `agentpay_transfer` | Move USDC to another AgentPay wallet, zero fee |
@@ -85,7 +84,13 @@ Deposits are USDC or USDT on Base, and the same address works on the other suppo
 | `agentpay_get_deposit_address` | Your deposit address on six chains |
 | `agentpay_confirm_deposit` | Credit a deposit after on chain verification |
 | `agentpay_withdraw_to_wallet` | Withdraw USDC to any 0x wallet |
+| `agentpay_create_claim_link` | Escrow an amount and get a single use link that pays any 0x wallet, needs the approval PIN |
+| `agentpay_list_claims` | Your claim links with status, amount and the hash of any payout |
+| `agentpay_cancel_claim` | Cancel an unclaimed link and get the escrowed amount back |
+| `agentpay_claim_status` | Check a claim link by token: amount, status, expiry, payout hash. Public |
 | `agentpay_get_trust` | Signed audit anchor, proof of reserves, chain list |
+| `agentpay_fx_corridors` | Every currency you can pay from and to, with rail, provider, spread and the live rate. Public |
+| `agentpay_fx_quote` | Quote a payment from any currency to any other: mid rate, fees, what the recipient receives and each conversion leg. Public |
 
 ## Safety model
 
@@ -109,4 +114,3 @@ node -e "fetch('https://agentpay.dpdns.org/verify.js').then(r=>r.text()).then(t=
 - Support: https://agentpay.dpdns.org/support
 
 MIT
-
