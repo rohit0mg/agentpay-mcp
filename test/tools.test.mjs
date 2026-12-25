@@ -67,7 +67,7 @@ test('initialize reports the version in package.json', async () => {
 
 test('tools/list answers every declared tool with a description and an object schema', async () => {
   const tools = toolsReply(await runServer([{ jsonrpc: '2.0', id: 'list', method: 'tools/list', params: {} }]));
-  assert.ok(tools.length >= 14, 'at least 14 tools');
+  assert.ok(tools.length >= 20, 'at least the 20 published tools');
   const names = new Set();
   for (const t of tools) {
     assert.equal(typeof t.name, 'string');
@@ -107,4 +107,90 @@ test('an unknown method answers with a JSON-RPC error, not silence', async () =>
   const [r] = await runServer([{ jsonrpc: '2.0', id: 7, method: 'no/such/method', params: {} }]);
   assert.equal(r.id, 7);
   assert.equal(r.error.code, -32601);
+});
+
+// The 20 tools the live gateway advertises, in the order tools/list returns them.
+// The MCP registry, M8ven and the README all show 20, so a missing or renamed tool
+// is a release blocker and this test names every one of them explicitly.
+const LIVE_TOOL_NAMES = [
+  'agentpay_get_wallet',
+  'agentpay_smart_pay',
+  'agentpay_list_merchants',
+  'agentpay_preview_fee',
+  'agentpay_create_locked_intent',
+  'agentpay_pay',
+  'agentpay_transfer',
+  'agentpay_create_autopay',
+  'agentpay_charge_autopay',
+  'agentpay_cancel_autopay',
+  'agentpay_get_deposit_address',
+  'agentpay_confirm_deposit',
+  'agentpay_withdraw_to_wallet',
+  'agentpay_create_claim_link',
+  'agentpay_list_claims',
+  'agentpay_cancel_claim',
+  'agentpay_claim_status',
+  'agentpay_get_trust',
+  'agentpay_fx_corridors',
+  'agentpay_fx_quote',
+];
+
+// Plausible arguments per tool. The point is to reach the tool's own handler,
+// not to succeed against a real gateway: the server under test points at a dead
+// port, so a routed tool fails with a network error and an unrouted one is caught
+// by name below.
+const CALL_ARGS = {
+  agentpay_get_wallet: {},
+  agentpay_smart_pay: { toMerchantId: 'm_test', amountUSDC: 1 },
+  agentpay_list_merchants: {},
+  agentpay_preview_fee: { amountUSDC: 1 },
+  agentpay_create_locked_intent: { toMerchantId: 'm_test', exactAmountUSDC: 1 },
+  agentpay_pay: { toMerchantId: 'm_test', amountUSDC: 1 },
+  agentpay_transfer: { toAgentId: 'agent_test2', amountUSDC: 1 },
+  agentpay_create_autopay: { recipientId: 'm_test', label: 'test rule', maxPerChargeUSDC: 1, approvalPin: '0000' },
+  agentpay_charge_autopay: { mandateId: 'mandate_test', amountUSDC: 1 },
+  agentpay_cancel_autopay: { mandateId: 'mandate_test' },
+  agentpay_get_deposit_address: {},
+  agentpay_confirm_deposit: { amountUSDC: 1, txHash: '0x' + '11'.repeat(32) },
+  agentpay_withdraw_to_wallet: { destinationAddress: '0x' + '22'.repeat(20), amountUSDC: 1, approvalPin: '0000' },
+  agentpay_create_claim_link: { amountUSDC: 1, approvalPin: '0000' },
+  agentpay_list_claims: {},
+  agentpay_cancel_claim: { claimId: 'claim_test' },
+  agentpay_claim_status: { token: 'token_test' },
+  agentpay_get_trust: {},
+  agentpay_fx_corridors: { currency: 'INR' },
+  agentpay_fx_quote: { fromCurrency: 'INR', toCurrency: 'NGN', sourceAmount: 1000 },
+};
+
+test('tools/list advertises exactly the 20 published tools, by name', async () => {
+  const tools = toolsReply(await runServer([{ jsonrpc: '2.0', id: 'list', method: 'tools/list', params: {} }]));
+  const names = tools.map((t) => t.name);
+  assert.equal(names.length, LIVE_TOOL_NAMES.length, 'tools/list returns 20 tools');
+  for (const name of LIVE_TOOL_NAMES) {
+    assert.ok(names.includes(name), 'tools/list is missing ' + name);
+  }
+  assert.deepEqual([...names].sort(), [...LIVE_TOOL_NAMES].sort(), 'no extra, renamed or dropped tools');
+});
+
+test('each of the 20 tools answers a tools/call under its own name', async () => {
+  const requests = LIVE_TOOL_NAMES.map((name) => ({
+    jsonrpc: '2.0',
+    id: 'call:' + name,
+    method: 'tools/call',
+    params: { name, arguments: CALL_ARGS[name] || {} },
+  }));
+  const replies = await runServer(requests, 30000);
+  const byId = new Map(replies.map((r) => [r.id, r]));
+  for (const name of LIVE_TOOL_NAMES) {
+    const r = byId.get('call:' + name);
+    assert.ok(r, name + ' got no reply at all');
+    assert.ok(r.result || r.error, name + ' replied with neither a result nor an error');
+    if (r.error) {
+      assert.notEqual(r.error.code, -32601, name + ' is not handled by the server');
+      assert.ok(!/Unknown tool/i.test(r.error.message || ''), name + ' is not handled by the server: ' + r.error.message);
+    } else {
+      assert.ok(Array.isArray(r.result.content) && r.result.content[0], name + ' answers with text content');
+      assert.equal(r.result.content[0].type, 'text', name + ' answers with text content');
+    }
+  }
 });

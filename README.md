@@ -49,6 +49,7 @@ Add this to `claude_desktop_config.json` (Claude Desktop) or `mcp.json` (Cursor,
  "AGENTPAY_URL": "https://agentpay.dpdns.org"
  }
  }
+ }
 }
 ```
 
@@ -121,5 +122,6 @@ The verifier needs the pinned key file and refuses a bundle that carries its own
 - Agent readable docs: https://agentpay.dpdns.org/llms.txt
 - OpenAPI: https://agentpay.dpdns.org/openapi.json
 - Support: https://agentpay.dpdns.org/support
+- Privacy policy: https://agentpay.dpdns.org/privacy
 
 MIT
